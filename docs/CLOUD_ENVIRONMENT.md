@@ -42,7 +42,7 @@ To deploy:
 1. Create a Render account and connect GitHub.
 2. Choose **New → Blueprint** and select this repository.
 3. Review the Blueprint and confirm that the service plan is **Free** before applying it.
-4. Set a long, random `SIMULATION_SERVICE_TOKEN` secret in the Render service environment.
+4. The Blueprint generates a random `SIMULATION_SERVICE_TOKEN` for the service. Keep it private; do not put it in source control or share it publicly.
 5. Deploy and wait for the health check at `/internal/v1/health`.
 
 The health endpoint is intentionally unauthenticated. Other simulation endpoints require the bearer token once the environment variable is configured.
