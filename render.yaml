@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: counterfactual-simulation
+    runtime: docker
+    plan: free
+    rootDir: simulation
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /internal/v1/health
+    autoDeploy: true
+    envVars:
+      - key: SIMULATION_SERVICE_TOKEN
+        sync: false
