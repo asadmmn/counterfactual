@@ -1,0 +1,32 @@
+{
+  "name": "Counterfactual Dev Environment",
+  "dockerComposeFile": "compose.yaml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/counterfactual",
+  "forwardPorts": [8000, 8001, 3306],
+  "portsAttributes": {
+    "8000": { "label": "Laravel app", "onAutoForward": "openBrowser" },
+    "8001": { "label": "Python simulation API", "onAutoForward": "notify" },
+    "3306": { "label": "MySQL database", "onAutoForward": "silent" }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "postCreateCommand": "python -m pip install --user -r simulation/requirements.txt",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}
