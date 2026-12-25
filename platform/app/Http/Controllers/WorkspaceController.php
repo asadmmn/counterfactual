@@ -25,6 +25,53 @@ class WorkspaceController extends Controller
         return view('workspace.index', compact('projects'));
     }
 
+    public function compare(Project $project): View
+    {
+        $scenarios = $project->scenarios()
+            ->with(['simulationRuns' => fn ($runs) => $runs->where('status', 'succeeded')->latest()->limit(1)])
+            ->orderBy('created_at')
+            ->get();
+
+        $baselineRun = $scenarios
+            ->firstWhere('is_baseline', true)
+            ?->simulationRuns
+            ?->first();
+
+        $baselineValue = data_get($baselineRun?->results, 'metrics.final_population.value');
+
+        $comparisonRows = $scenarios->map(function (Scenario $scenario) use ($baselineValue): array {
+            $run = $scenario->simulationRuns->first();
+            $value = data_get($run?->results, 'metrics.final_population.value');
+            $delta = is_numeric($value) && is_numeric($baselineValue)
+                ? (float) $value - (float) $baselineValue
+                : null;
+            $percentage = is_numeric($delta) && (float) $baselineValue != 0.0
+                ? ($delta / (float) $baselineValue) * 100
+                : null;
+
+            return [
+                'id' => $scenario->id,
+                'name' => $scenario->name,
+                'is_baseline' => $scenario->is_baseline,
+                'run_id' => $run?->id,
+                'value' => is_numeric($value) ? (float) $value : null,
+                'delta' => $delta,
+                'percentage' => $percentage,
+                'inputs' => $scenario->inputs,
+            ];
+        });
+
+        $chartRows = $comparisonRows->filter(fn ($row) => $row['value'] !== null);
+
+        return view('workspace.compare', [
+            'project' => $project,
+            'comparisonRows' => $comparisonRows,
+            'chartLabels' => $chartRows->pluck('name')->values(),
+            'chartValues' => $chartRows->pluck('value')->values(),
+            'hasBaselineResult' => is_numeric($baselineValue),
+        ]);
+    }
+
     public function storeProject(Request $request): RedirectResponse
     {
         $validated = $request->validate([
