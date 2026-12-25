@@ -46,7 +46,7 @@ The cloud setup is optional and must stay within free quotas. See [Cloud environ
 
 ## Status
 
-Early prototype. The Python simulation API supports versioned model discovery, validation, execution, and request fingerprints. The Laravel workspace now creates and branches scenarios, calls the Python simulation API, and persists each run's inputs, outputs, diagnostics, and reproducibility fingerprint. The latest result is shown on its scenario. Authentication, multi-user permissions, scenario-to-scenario comparison, and calibrated scientific models remain pending.
+Early prototype. The Python simulation API supports versioned model discovery, validation, execution, and request fingerprints. The Laravel workspace now creates and branches scenarios, calls the Python simulation API, persists each run's inputs, outputs, diagnostics, and reproducibility fingerprint, and compares the latest successful result from each scenario against the baseline. Authentication, multi-user permissions, and calibrated scientific models remain pending.
 
 ## Scientific integrity
 
