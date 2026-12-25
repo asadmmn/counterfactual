@@ -59,7 +59,7 @@
         <section class="mb-5">
             <div class="d-flex align-items-center gap-3 mb-3">
                 <div><div class="eyebrow">Project #{{ $project->id }}</div><h2 class="h4 mb-0">{{ $project->name }}</h2><div class="muted small">{{ $project->description ?: 'No project description yet.' }}</div></div>
-                <span class="ms-auto badge text-bg-dark border border-secondary">{{ $project->scenarios->count() }} snapshots</span>
+                <div class="ms-auto d-flex align-items-center gap-2"><span class="badge text-bg-dark border border-secondary">{{ $project->scenarios->count() }} snapshots</span><a class="btn btn-sm btn-outline-light" href="{{ route('projects.compare', $project) }}">Compare outcomes</a></div>
             </div>
             <div class="d-flex flex-wrap gap-3">
                 @foreach ($project->scenarios->whereNull('parent_id') as $root)
@@ -83,7 +83,7 @@
     @empty
         <div class="text-center py-5 panel"><div class="display-6 mb-2">∿</div><h2 class="h4">Your first future starts here</h2><p class="muted mb-0">Create a project above. Counterfactual will preserve its baseline so you can explore alternatives safely.</p></div>
     @endforelse
-    <p class="muted small border-top border-secondary pt-3">Model note: the included population-growth equation is an illustrative demo, not a calibrated forecast. Simulation execution and outcome comparison are the next milestone.</p>
+    <p class="muted small border-top border-secondary pt-3">Model note: the included population-growth equation is an illustrative demo, not a calibrated forecast. Run each scenario to compare its latest result. Outcome differences are model outputs, not predictions.</p>
 </main>
 </body>
 </html>
