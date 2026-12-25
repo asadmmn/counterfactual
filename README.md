@@ -28,7 +28,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Product specification](docs/PRODUCT_S
 ## Development environment
 
 - GitHub Codespaces configuration: `.devcontainer/` (PHP 8.3, Python 3.12, Node.js 22, MySQL 8.4).
-- Laravel workspace: `platform/` (project creation, baseline snapshots, and branching). See [platform setup](platform/README.md).
+- Laravel workspace: `platform/` (project creation, baseline snapshots, branching, Python simulation execution, and persisted run results). See [platform setup](platform/README.md).
 - Automated simulation tests: `.github/workflows/ci.yml`.
 - Optional free Render preview for the Python API: `render.yaml`.
 
@@ -46,7 +46,7 @@ The cloud setup is optional and must stay within free quotas. See [Cloud environ
 
 ## Status
 
-Early prototype. The Python simulation API supports versioned model discovery, validation, execution, and request fingerprints. The Laravel workspace now starts the project/scenario persistence layer and baseline/branching workflow. Simulation runs are not yet persisted or compared in the interface; authentication and multi-user permissions are also pending.
+Early prototype. The Python simulation API supports versioned model discovery, validation, execution, and request fingerprints. The Laravel workspace now creates and branches scenarios, calls the Python simulation API, and persists each run's inputs, outputs, diagnostics, and reproducibility fingerprint. The latest result is shown on its scenario. Authentication, multi-user permissions, scenario-to-scenario comparison, and calibrated scientific models remain pending.
 
 ## Scientific integrity
 
