@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Scenario;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class WorkspaceController extends Controller
@@ -14,7 +16,9 @@ class WorkspaceController extends Controller
     public function index(): View
     {
         $projects = Project::query()
-            ->with(['scenarios' => fn ($query) => $query->orderBy('created_at')])
+            ->with([
+                'scenarios' => fn ($query) => $query->with(['simulationRuns' => fn ($runs) => $runs->latest()->limit(1)])->orderBy('created_at'),
+            ])
             ->latest()
             ->get();
 
@@ -84,5 +88,74 @@ class WorkspaceController extends Controller
         ]);
 
         return redirect()->route('workspace')->with('status', 'Created branch #'.$branch->id.'.');
+    }
+
+    public function run(Scenario $scenario): RedirectResponse
+    {
+        $inputs = $scenario->inputs ?? [];
+        $run = $scenario->simulationRuns()->create([
+            'model_key' => 'demo.population-growth',
+            'model_version' => '0.1.0',
+            'status' => 'running',
+            'inputs' => $inputs,
+            'started_at' => now(),
+        ]);
+
+        try {
+            $client = Http::acceptJson()
+                ->timeout((int) config('services.simulation.timeout', 20));
+
+            $token = config('services.simulation.token');
+            if (is_string($token) && $token !== '') {
+                $client = $client->withToken($token);
+            }
+
+            $response = $client->post(
+                rtrim((string) config('services.simulation.url'), '/').'/internal/v1/simulate',
+                [
+                    'run_id' => (string) $run->id,
+                    'model_key' => $run->model_key,
+                    'model_version' => $run->model_version,
+                    'inputs' => $inputs,
+                ],
+            );
+
+            if (!$response->successful()) {
+                $detail = $response->json('detail');
+                $message = is_array($detail)
+                    ? (string) ($detail['message'] ?? $detail['code'] ?? 'The simulation service rejected this run.')
+                    : 'The simulation service returned HTTP '.$response->status().'.';
+
+                $run->update([
+                    'status' => 'failed',
+                    'error_message' => $message,
+                    'completed_at' => now(),
+                ]);
+
+                return redirect()->route('workspace')->with('error', 'Simulation failed: '.$message);
+            }
+
+            $payload = $response->json();
+            $run->update([
+                'status' => 'succeeded',
+                'results' => [
+                    'metrics' => $payload['metrics'] ?? [],
+                    'time_series' => $payload['time_series'] ?? [],
+                    'diagnostics' => $payload['diagnostics'] ?? [],
+                ],
+                'reproducibility' => $payload['reproducibility'] ?? [],
+                'completed_at' => now(),
+            ]);
+
+            return redirect()->route('workspace')->with('status', 'Simulation completed for '.$scenario->name.'.');
+        } catch (ConnectionException $exception) {
+            $run->update([
+                'status' => 'failed',
+                'error_message' => 'Simulation service is unreachable. Start the simulation service and try again.',
+                'completed_at' => now(),
+            ]);
+
+            return redirect()->route('workspace')->with('error', 'Simulation service is unavailable. The failed attempt has been saved.');
+        }
     }
 }
