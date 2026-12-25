@@ -39,3 +39,9 @@ jobs:
           python -m json.tool shared/schemas/simulation-request.schema.json > /dev/null
           python -m json.tool shared/schemas/simulation-result.schema.json > /dev/null
           python -m json.tool shared/examples/population-growth.request.json > /dev/null
+
+      - name: Validate cloud configuration
+        working-directory: .
+        run: |
+          python -m json.tool .devcontainer/devcontainer.json > /dev/null
+          ruby -e 'require "yaml"; YAML.load_file("render.yaml"); YAML.load_file(".devcontainer/compose.yaml")'
