@@ -1,6 +1,6 @@
 # Counterfactual platform
 
-Laravel 12 workspace for creating projects and branching immutable scenario snapshots.
+Laravel 12 workspace for creating projects, branching immutable scenario snapshots, executing versioned simulations, and persisting run results.
 
 ## Local setup in Codespaces
 
@@ -15,7 +15,7 @@ php artisan migrate
 php artisan serve --host 0.0.0.0 --port 8000
 ```
 
-The Codespaces MySQL service is configured as `mysql` with the credentials in `.env.example`. Open the forwarded port 8000.
+The Codespaces compose environment starts MySQL and the Python simulation API together. Laravel reaches the API at `http://simulation:8001` inside the compose network. Open the forwarded port 8000.
 
 ## Current slice
 
