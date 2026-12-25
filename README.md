@@ -23,7 +23,15 @@ It is not a prediction oracle. Results are conditional on the model, inputs, dat
 - Cytoscape.js: scenario tree.
 - Plotly.js: results and distributions.
 
-See [Architecture](docs/ARCHITECTURE.md), [Product specification](docs/PRODUCT_SPECIFICATION.md), [Simulation contract](docs/SIMULATION_CONTRACT.md), and [Agriculture model](docs/AGRICULTURE_MODEL.md).
+See [Architecture](docs/ARCHITECTURE.md), [Product specification](docs/PRODUCT_SPECIFICATION.md), [Simulation contract](docs/SIMULATION_CONTRACT.md), [Agriculture model](docs/AGRICULTURE_MODEL.md), and the [Cloud environment guide](docs/CLOUD_ENVIRONMENT.md).
+
+## Development environment
+
+- GitHub Codespaces configuration: `.devcontainer/` (PHP 8.3, Python 3.12, Node.js 22, MySQL 8.4).
+- Automated simulation tests: `.github/workflows/ci.yml`.
+- Optional free Render preview for the Python API: `render.yaml`.
+
+The cloud setup is optional and must stay within free quotas. See [Cloud environment guide](docs/CLOUD_ENVIRONMENT.md) for setup steps and limitations. No hosting provider has been connected or deployed yet.
 
 ## Roadmap
 
