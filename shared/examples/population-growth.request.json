@@ -1,0 +1,14 @@
+{
+  "run_id": "demo-run-001",
+  "model_key": "demo.population-growth",
+  "model_version": "0.1.0",
+  "inputs": {
+    "initial_population": 100000,
+    "annual_growth_rate": 0.02,
+    "years": 10
+  },
+  "seed": 42,
+  "execution_config": {
+    "mode": "deterministic"
+  }
+}
