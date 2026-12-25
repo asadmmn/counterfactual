@@ -70,6 +70,13 @@ The first milestone may implement only metadata, validation, and `simulate`; exp
   "model_key": "demo.population-growth",
   "model_version": "0.1.0",
   "status": "succeeded",
+  "reproducibility": {
+    "input_sha256": "<64-character SHA-256 fingerprint>",
+    "seed": 42,
+    "execution_config": {
+      "mode": "deterministic"
+    }
+  },
   "metrics": {
     "final_population": {
       "value": 121899.44,
@@ -89,7 +96,7 @@ This numerical example is illustrative; exact rounding depends on the implementa
 
 ## 7. Reproducibility
 
-The platform stores the canonical input snapshot, input hash, model version, seed, and execution configuration. Identical inputs and configuration with the same model version and seed should produce identical output for models that declare deterministic reproducibility.
+The platform stores the canonical input snapshot, input hash, model version, seed, and execution configuration. The simulation service returns a SHA-256 fingerprint over canonical JSON containing the model key, model version, inputs, seed, and execution configuration. Object key ordering does not affect the fingerprint. Persist the original request as well as the fingerprint; a hash alone cannot reconstruct the inputs. Identical inputs and configuration with the same model version and seed should produce identical output for models that declare deterministic reproducibility.
 
 A stochastic model must use an explicit seeded random generator. Do not rely on global random state. Record relevant runtime/dependency versions when exact cross-environment reproducibility matters.
 

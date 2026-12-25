@@ -3,12 +3,22 @@
   "$id": "https://counterfactual.dev/schemas/simulation-result.schema.json",
   "title": "SimulationResult",
   "type": "object",
-  "required": ["run_id", "model_key", "model_version", "status", "metrics", "time_series", "diagnostics"],
+  "required": ["run_id", "model_key", "model_version", "status", "reproducibility", "metrics", "time_series", "diagnostics"],
   "properties": {
     "run_id": { "type": "string" },
     "model_key": { "type": "string" },
     "model_version": { "type": "string" },
     "status": { "const": "succeeded" },
+    "reproducibility": {
+      "type": "object",
+      "required": ["input_sha256", "seed", "execution_config"],
+      "properties": {
+        "input_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "seed": { "type": ["integer", "null"] },
+        "execution_config": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
     "metrics": { "type": "object" },
     "time_series": { "type": "array" },
     "diagnostics": {
