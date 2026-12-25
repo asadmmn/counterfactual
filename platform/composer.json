@@ -3,7 +3,11 @@
   "name": "counterfactual/platform",
   "type": "project",
   "description": "Counterfactual scenario workspace",
-  "keywords": ["counterfactual", "simulation", "laravel"],
+  "keywords": [
+    "counterfactual",
+    "simulation",
+    "laravel"
+  ],
   "license": "MIT",
   "require": {
     "php": "^8.2",
@@ -25,7 +29,8 @@
     "post-autoload-dump": [
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
-    ]
+    ],
+    "test": "@php artisan test"
   },
   "config": {
     "optimize-autoloader": true,
@@ -36,5 +41,8 @@
     }
   },
   "minimum-stability": "stable",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "require-dev": {
+    "phpunit/phpunit": "^11.5"
+  }
 }
