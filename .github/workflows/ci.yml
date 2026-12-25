@@ -83,3 +83,6 @@ jobs:
 
       - name: Verify database migrations
         run: php artisan migrate --force
+
+      - name: Run Laravel feature tests
+        run: vendor/bin/phpunit
