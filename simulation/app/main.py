@@ -1,3 +1,5 @@
+import hashlib
+import json
 from typing import Any
 from uuid import uuid4
 
@@ -37,6 +39,34 @@ def require_service_token(authorization: str | None) -> None:
         raise HTTPException(status_code=401, detail="Unauthorized service request.")
 
 
+def fingerprint_request(request: SimulationRequest) -> str:
+    """Return a stable SHA-256 fingerprint for the exact model execution inputs."""
+    canonical = {
+        "model_key": request.model_key,
+        "model_version": request.model_version,
+        "inputs": request.inputs,
+        "seed": request.seed,
+        "execution_config": request.execution_config,
+    }
+    try:
+        encoded = json.dumps(
+            canonical,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "NON_CANONICAL_INPUT",
+                "message": "Simulation inputs must contain finite JSON values.",
+            },
+        ) from exc
+    return hashlib.sha256(encoded).hexdigest()
+
+
 @app.get("/internal/v1/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "counterfactual-simulation"}
@@ -46,6 +76,20 @@ def health() -> dict[str, str]:
 def list_models(authorization: str | None = Header(default=None)) -> dict:
     require_service_token(authorization)
     return {"models": registry.list_models()}
+
+
+@app.get("/internal/v1/models/{model_key}/{model_version}")
+def describe_model(
+    model_key: str,
+    model_version: str,
+    authorization: str | None = Header(default=None),
+) -> dict:
+    require_service_token(authorization)
+    try:
+        model = registry.get(model_key, model_version)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {**model.describe(), "input_schema": model.get_schema()}
 
 
 @app.post("/internal/v1/models/{model_key}/validate")
@@ -60,7 +104,8 @@ def validate_model(
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-    return {"valid": not model.validate(request.inputs), "errors": model.validate(request.inputs)}
+    errors = model.validate(request.inputs)
+    return {"valid": not errors, "errors": errors}
 
 
 @app.post("/internal/v1/simulate")
@@ -81,12 +126,17 @@ def simulate(
             detail={"code": "INVALID_MODEL_INPUT", "errors": errors},
         )
 
+    input_fingerprint = fingerprint_request(request)
     try:
         result = model.simulate(request.inputs, seed=request.seed)
     except Exception as exc:
+        # Keep implementation details and tracebacks out of the service response.
         raise HTTPException(
             status_code=500,
-            detail={"code": "SIMULATION_FAILED", "message": str(exc)},
+            detail={
+                "code": "SIMULATION_FAILED",
+                "message": "The model execution failed.",
+            },
         ) from exc
 
     return {
@@ -94,5 +144,10 @@ def simulate(
         "model_key": model.key,
         "model_version": model.version,
         "status": "succeeded",
+        "reproducibility": {
+            "input_sha256": input_fingerprint,
+            "seed": request.seed,
+            "execution_config": request.execution_config,
+        },
         **result,
     }
