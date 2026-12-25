@@ -13,5 +13,5 @@ return [
     'cipher' => 'AES-256-CBC',
     'previous_keys' => array_filter(explode(',', (string) env('APP_PREVIOUS_KEYS', ''))),
     'maintenance' => ['driver' => 'file', 'store' => 'database'],
-    'providers' => Illuminate\\Support\\ServiceProvider::defaultProviders()->toArray(),
+    'providers' => Illuminate\Support\ServiceProvider::defaultProviders()->toArray(),
 ];
