@@ -25,6 +25,11 @@ class Scenario extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    public function simulationRuns(): HasMany
+    {
+        return $this->hasMany(SimulationRun::class);
+    }
+
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
