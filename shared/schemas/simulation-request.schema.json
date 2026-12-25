@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://counterfactual.dev/schemas/simulation-request.schema.json",
+  "title": "SimulationRequest",
+  "type": "object",
+  "required": ["run_id", "model_key", "model_version", "inputs"],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "model_key": { "type": "string", "minLength": 1 },
+    "model_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "inputs": { "type": "object" },
+    "seed": { "type": ["integer", "null"] },
+    "execution_config": { "type": "object" }
+  },
+  "additionalProperties": false
+}
