@@ -80,3 +80,6 @@ jobs:
 
       - name: Verify Laravel boots and routes register
         run: php artisan route:list --except-vendor
+
+      - name: Verify database migrations
+        run: php artisan migrate --force
