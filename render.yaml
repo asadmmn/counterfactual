@@ -6,7 +6,7 @@ services:
     rootDir: simulation
     dockerfilePath: ./Dockerfile
     healthCheckPath: /internal/v1/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: PORT
         value: "10000"
