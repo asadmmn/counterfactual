@@ -28,6 +28,7 @@ See [Architecture](docs/ARCHITECTURE.md), [Product specification](docs/PRODUCT_S
 ## Development environment
 
 - GitHub Codespaces configuration: `.devcontainer/` (PHP 8.3, Python 3.12, Node.js 22, MySQL 8.4).
+- Laravel workspace: `platform/` (project creation, baseline snapshots, and branching). See [platform setup](platform/README.md).
 - Automated simulation tests: `.github/workflows/ci.yml`.
 - Optional free Render preview for the Python API: `render.yaml`.
 
@@ -45,7 +46,7 @@ The cloud setup is optional and must stay within free quotas. See [Cloud environ
 
 ## Status
 
-Early foundation. The first implementation milestone is the smallest end-to-end proof: baseline + two branches + reproducible Python runs + stored and compared results.
+Early prototype. The Python simulation API supports versioned model discovery, validation, execution, and request fingerprints. The Laravel workspace now starts the project/scenario persistence layer and baseline/branching workflow. Simulation runs are not yet persisted or compared in the interface; authentication and multi-user permissions are also pending.
 
 ## Scientific integrity
 
