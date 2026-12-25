@@ -26,13 +26,13 @@ The `.devcontainer/` directory defines a PHP 8.3 workspace, Python 3.12, Node.js
 
 MySQL is available inside the Codespaces network at `mysql:3306`. The local development database credentials in Compose are disposable development credentials only. Never reuse them in production.
 
-Codespaces is metered. Check the account's included core-hours and storage quota before starting a machine. Stop the codespace when finished and delete unused codespaces. Do not upgrade or add paid spending.
+Codespaces is metered. GitHub Free personal accounts currently include 120 core-hours and 15 GB-month of storage. A 2-core machine uses two core-hours for each active hour. If a payment method is attached, check the Codespaces spending limit and keep it at $0; otherwise, leave billing details unset. GitHub blocks further usage after the free quota when no valid payment method is available. Stop the codespace when finished and delete unused codespaces. Do not upgrade or add paid spending.
 
 ## 2. Automated tests with GitHub Actions
 
 The workflow at `.github/workflows/ci.yml` runs the Python simulation tests and validates the shared JSON files on pushes to `main`, pull requests, and manual dispatch.
 
-GitHub Actions is not a persistent application server. It starts temporary runners to execute the workflow.
+Because this repository is public, standard GitHub-hosted Actions runners are free. GitHub Actions is not a persistent application server; it starts temporary runners to execute the workflow.
 
 ## 3. Optional public simulation preview on Render
 
